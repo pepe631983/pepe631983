@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidCredit(d) {
+      return d.keys().hasOnly(['name', 'phone', 'item', 'date', 'amount', 'note', 'createdAt', 'payments'])
+        && d.keys().hasAll(['name', 'item', 'date', 'amount', 'createdAt', 'payments'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 24))
+        && d.item is string && d.item.size() > 0 && d.item.size() <= 120
+        && d.date is string && d.date.size() == 10
+        && d.amount is number && d.amount > 0
+        && (!('note' in d) || (d.note is string && d.note.size() <= 180))
+        && d.createdAt is number
+        && d.payments is list && d.payments.size() <= 500;
+    }
+
+    match /users/{uid}/credits/{creditId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidCredit(request.resource.data);
+      allow update: if isOwner(uid) && isValidCredit(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+  }
+}
