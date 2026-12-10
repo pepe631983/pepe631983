@@ -31,7 +31,7 @@ Las reglas (`firestore.rules`) son un prototipo: cada usuario solo lee y escribe
 
 ```
 npx -y firebase-tools@latest emulators:start --only auth,firestore --project demo-saurina
-python3 -m http.server 8123 --bind 127.0.0.1
+cd saurina && python3 -m http.server 8123 --bind 127.0.0.1
 ```
 
 Abre `http://127.0.0.1:8123/index.html?emulator=1` (el parámetro solo funciona en localhost). Crea un usuario en el emulador de Auth para iniciar sesión.
